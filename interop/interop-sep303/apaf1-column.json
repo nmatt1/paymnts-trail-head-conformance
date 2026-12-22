@@ -12,27 +12,59 @@
           "outcome": "uphold",
           "rule": "5_default"
         }
-      ]
+      ],
+      "reference_form": {
+        "checkout": "stated",
+        "payment": "stated"
+      }
     },
     "D1a": {
       "eligible": false,
-      "not_eligible": "authorization_chain_broken"
+      "not_eligible": "authorization_chain_broken",
+      "reference_form": {
+        "checkout": "stated",
+        "payment": "stated"
+      }
     },
     "D1b": {
       "eligible": false,
-      "not_eligible": "authorization_chain_broken"
+      "not_eligible": "authorization_chain_broken",
+      "reference_form": {
+        "checkout": "stated",
+        "payment": "stated"
+      }
     },
     "D1c": {
       "eligible": false,
-      "not_eligible": "authorization_chain_broken"
+      "not_eligible": "authorization_chain_broken",
+      "reference_form": {
+        "checkout": "stated",
+        "payment": "stated"
+      }
     },
     "D1d": {
       "eligible": false,
-      "not_eligible": "authorization_chain_broken"
+      "not_eligible": "authorization_chain_broken",
+      "reference_form": {
+        "checkout": "stated",
+        "payment": "stated"
+      }
+    },
+    "D1e": {
+      "eligible": false,
+      "not_eligible": "authorization_chain_broken",
+      "reference_form": {
+        "checkout": "stated",
+        "payment": "stated"
+      }
     },
     "D2": {
       "eligible": false,
-      "not_eligible": "receipt_status"
+      "not_eligible": "receipt_status",
+      "reference_form": {
+        "checkout": "stated",
+        "payment": "stated"
+      }
     },
     "D3a": {
       "eligible": true,
@@ -45,11 +77,19 @@
           "outcome": "uphold",
           "rule": "5_default"
         }
-      ]
+      ],
+      "reference_form": {
+        "checkout": "stated",
+        "payment": "stated"
+      }
     },
     "D3b": {
       "eligible": false,
-      "not_eligible": "outside_window"
+      "not_eligible": "outside_window",
+      "reference_form": {
+        "checkout": "stated",
+        "payment": "stated"
+      }
     },
     "D4": {
       "eligible": true,
@@ -62,7 +102,11 @@
           "outcome": "overturn",
           "rule": "3_canceled"
         }
-      ]
+      ],
+      "reference_form": {
+        "checkout": "stated",
+        "payment": "stated"
+      }
     },
     "D4b": {
       "eligible": true,
@@ -75,7 +119,11 @@
           "outcome": "uphold",
           "rule": "1_moot"
         }
-      ]
+      ],
+      "reference_form": {
+        "checkout": "stated",
+        "payment": "stated"
+      }
     },
     "D4c": {
       "eligible": true,
@@ -88,7 +136,11 @@
           "outcome": "overturn",
           "rule": "3_canceled"
         }
-      ]
+      ],
+      "reference_form": {
+        "checkout": "stated",
+        "payment": "stated"
+      }
     },
     "D4d": {
       "eligible": true,
@@ -101,7 +153,11 @@
           "outcome": "uphold",
           "rule": "5_default"
         }
-      ]
+      ],
+      "reference_form": {
+        "checkout": "stated",
+        "payment": "stated"
+      }
     },
     "D5": {
       "eligible": true,
@@ -114,7 +170,11 @@
           "outcome": "overturn",
           "rule": "2_after_exp"
         }
-      ]
+      ],
+      "reference_form": {
+        "checkout": "stated",
+        "payment": "stated"
+      }
     },
     "D5b": {
       "eligible": true,
@@ -127,7 +187,11 @@
           "outcome": "overturn",
           "rule": "3_canceled"
         }
-      ]
+      ],
+      "reference_form": {
+        "checkout": "stated",
+        "payment": "stated"
+      }
     },
     "D6": {
       "eligible": true,
@@ -140,7 +204,11 @@
           "outcome": "overturn",
           "rule": "2_over_mandate"
         }
-      ]
+      ],
+      "reference_form": {
+        "checkout": "stated",
+        "payment": "stated"
+      }
     },
     "D7": {
       "eligible": true,
@@ -153,7 +221,11 @@
           "outcome": "overturn",
           "rule": "3_unfulfilled"
         }
-      ]
+      ],
+      "reference_form": {
+        "checkout": "stated",
+        "payment": "stated"
+      }
     },
     "D8": {
       "approval_bound": true,
@@ -167,7 +239,11 @@
           "outcome": "uphold",
           "rule": "4_intent"
         }
-      ]
+      ],
+      "reference_form": {
+        "checkout": "stated",
+        "payment": "stated"
+      }
     },
     "D8b": {
       "approval_bound": false,
@@ -181,7 +257,11 @@
           "outcome": "uphold",
           "rule": "5_default"
         }
-      ]
+      ],
+      "reference_form": {
+        "checkout": "stated",
+        "payment": "stated"
+      }
     },
     "D8c": {
       "approval_bound": true,
@@ -195,7 +275,11 @@
           "outcome": "uphold",
           "rule": "5_default"
         }
-      ]
+      ],
+      "reference_form": {
+        "checkout": "stated",
+        "payment": "stated"
+      }
     },
     "D8d": {
       "approval_bound": false,
@@ -209,7 +293,11 @@
           "outcome": "uphold",
           "rule": "5_default"
         }
-      ]
+      ],
+      "reference_form": {
+        "checkout": "stated",
+        "payment": "stated"
+      }
     },
     "E1": {
       "eligible": true,
@@ -222,7 +310,11 @@
           "outcome": "overturn",
           "rule": "3_canceled"
         }
-      ]
+      ],
+      "reference_form": {
+        "checkout": "stated",
+        "payment": "stated"
+      }
     },
     "E2": {
       "eligible": true,
@@ -235,7 +327,11 @@
           "outcome": "overturn",
           "rule": "3_canceled"
         }
-      ]
+      ],
+      "reference_form": {
+        "checkout": "stated",
+        "payment": "stated"
+      }
     },
     "E3": {
       "eligible": true,
@@ -248,11 +344,19 @@
           "outcome": "uphold",
           "rule": "1_moot"
         }
-      ]
+      ],
+      "reference_form": {
+        "checkout": "stated",
+        "payment": "stated"
+      }
     },
     "E4": {
       "eligible": false,
-      "not_eligible": "line_amount_missing"
+      "not_eligible": "line_amount_missing",
+      "reference_form": {
+        "checkout": "stated",
+        "payment": "stated"
+      }
     },
     "E5": {
       "det_ok": false,
@@ -269,7 +373,11 @@
           "outcome": "overturn",
           "rule": "3_canceled"
         }
-      ]
+      ],
+      "reference_form": {
+        "checkout": "stated",
+        "payment": "stated"
+      }
     },
     "E6": {
       "det_ok": false,
@@ -286,7 +394,11 @@
           "outcome": "overturn",
           "rule": "3_canceled"
         }
-      ]
+      ],
+      "reference_form": {
+        "checkout": "stated",
+        "payment": "stated"
+      }
     },
     "E7": {
       "eligible": true,
@@ -299,7 +411,11 @@
           "outcome": "overturn",
           "rule": "3_canceled"
         }
-      ]
+      ],
+      "reference_form": {
+        "checkout": "stated",
+        "payment": "stated"
+      }
     },
     "T0": {
       "det_ok": true,
@@ -314,7 +430,11 @@
           "outcome": "overturn",
           "rule": "3_canceled"
         }
-      ]
+      ],
+      "reference_form": {
+        "checkout": "stated",
+        "payment": "stated"
+      }
     },
     "T1": {
       "det_ok": false,
@@ -331,7 +451,11 @@
           "outcome": "overturn",
           "rule": "3_canceled"
         }
-      ]
+      ],
+      "reference_form": {
+        "checkout": "stated",
+        "payment": "stated"
+      }
     },
     "T2": {
       "det_ok": false,
@@ -349,7 +473,11 @@
           "outcome": "uphold",
           "rule": "5_default"
         }
-      ]
+      ],
+      "reference_form": {
+        "checkout": "stated",
+        "payment": "stated"
+      }
     },
     "T3": {
       "det_ok": false,
@@ -366,7 +494,11 @@
           "outcome": "overturn",
           "rule": "3_canceled"
         }
-      ]
+      ],
+      "reference_form": {
+        "checkout": "stated",
+        "payment": "stated"
+      }
     },
     "T4": {
       "det_ok": false,
@@ -383,7 +515,11 @@
           "outcome": "overturn",
           "rule": "3_canceled"
         }
-      ]
+      ],
+      "reference_form": {
+        "checkout": "stated",
+        "payment": "stated"
+      }
     },
     "U3": {
       "det_ok": true,
@@ -398,7 +534,11 @@
           "outcome": "overturn",
           "rule": "3_canceled"
         }
-      ]
+      ],
+      "reference_form": {
+        "checkout": "stated",
+        "payment": "stated"
+      }
     }
   },
   "format": "apaf1-sep303-conformance-column-1",
@@ -408,19 +548,19 @@
       "record": "docs/runs/acp-dispute-cold/ddc2871/",
       "repository": "https://github.com/aos-standard/catalog"
     },
-    "cases_count": 33,
+    "cases_count": 34,
     "cases_file": "examples/unreleased/dispute_resolution/conformance_cases.json",
-    "cases_sha256": "284db2ece283415ddbcbdbd523e2a8452838e914c01beca8f44a3d0a597fd3cf"
+    "cases_sha256": "64c4c59fe55821fc17e11f01d1045807d870986c01dd10faabc98204b6bb4dd2"
   },
   "judged_by": "APAF-1 decision layer (paymnts, nmatt1) \u2014 an independent cold-read implementation of the ATDRP-0.1 policy, third implementation reported against these cases and the second written independently of the case author",
   "method": "independent implementation (app/core/pymnts/dispute_atdrp.py): exact-equality authorization chain, RFC 8785 digest recomputation for Section 4.4a, pro-rata adjustment allocation, calendar-day clocks, and the five-rule deterministic decision; regeneration: python3 scripts/build_sep303_column.py. Harness provider: scripts/dispute_provider.py (stdin/stdout contract of PR #316's run-dispute-conformance.js)",
   "object_of_judgment": "the provider decision on each presented DisputeRecord: eligibility (authorization chain, receipt status, window, line amount), the Section 7.4 per-line deterministic outcome, the Section 4.4a approval binding, and Section 4.5 determination validity when a determination is presented",
-  "result": "33 of 33 cases agree",
+  "result": "34 of 34 cases agree",
   "written_against": {
     "fixtures_pinned_at": "b95a19da038f2cd86efffb7e3d694266dcfd3669",
     "pr": "agentic-commerce-protocol/agentic-commerce-protocol#316",
     "rfc": "rfcs/rfc.dispute_resolution.md",
     "rfc_casefile_pointer": "rfcs/rfc.dispute_resolution.md at 94a71e94616e8428291cb004207a48a11e47fd95",
-    "rfc_pinned_sha256": "8b55dea9df690a9bf189b5f760845698236cf588cea7f589539e79057abd3cd2"
+    "rfc_pinned_sha256": "daab63bedd5e830736dc4343b8707db5128953192698b062ed23d043214d9c0a"
   }
 }

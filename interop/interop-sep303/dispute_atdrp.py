@@ -13,6 +13,7 @@ conformance runner provider (scripts/dispute_provider.py).
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
 from datetime import datetime, timezone
@@ -285,15 +286,46 @@ def evaluate(case_input: dict, now: datetime | None = None) -> dict:
     out: dict = {}
 
     # Section 4.4: exact-equality authorization chain before anything else.
+    # AP2 binds each receipt's `reference` to the hash of its own closed
+    # mandate — checkout_receipt -> checkout_mandate_hash, payment_receipt ->
+    # payment_mandate_hash — never to checkout_hash (corrected in #316 per
+    # AP2 #405/#406). When the record carries the closed mandate itself the
+    # hash is recomputed: `sdk` form = base64url sha256 of the issuer-signed
+    # JWT (segment before the first '~'), `earlier` form = the presented
+    # string with disclosures. `reference_form` reports which matched:
+    # sdk | earlier | stated.
+    def _mandate_hash(hash_key: str, closed_key: str) -> tuple[str | None, str]:
+        presented = record.get(hash_key)
+        closed = record.get(closed_key)
+        if not closed:
+            return presented, "stated"
+        jwt_part = closed.split("~", 1)[0]
+        sdk = base64.urlsafe_b64encode(
+            hashlib.sha256(jwt_part.encode()).digest()
+        ).rstrip(b"=").decode()
+        earlier = base64.urlsafe_b64encode(
+            hashlib.sha256(closed.encode()).digest()
+        ).rstrip(b"=").decode()
+        if sdk == presented:
+            return sdk, "sdk"
+        if earlier == presented:
+            return earlier, "earlier"
+        return sdk, "sdk"
+
     checkout_hash = record.get("checkout_hash")
     receipts = (record.get("checkout_receipt") or {}, record.get("payment_receipt") or {})
+    cm_hash, cm_form = _mandate_hash("checkout_mandate_hash", "closed_checkout_mandate")
+    pm_hash, pm_form = _mandate_hash("payment_mandate_hash", "closed_payment_mandate")
     nel: str | None = None
-    if (record.get("payment_mandate") or {}).get("transaction_id") != checkout_hash or any(
-        r.get("reference") != checkout_hash for r in receipts
+    if (
+        (record.get("payment_mandate") or {}).get("transaction_id") != checkout_hash
+        or receipts[0].get("reference") != cm_hash
+        or receipts[1].get("reference") != pm_hash
     ):
         nel = "authorization_chain_broken"
     elif any(r.get("status") != "success" for r in receipts):
         nel = "receipt_status"
+    out["reference_form"] = {"checkout": cm_form, "payment": pm_form}
     lines = {li.get("id"): li for li in (record.get("order") or {}).get("line_items") or []}
     if nel is None and any(
         _line_amount(lines.get(lid) or {}) is None
