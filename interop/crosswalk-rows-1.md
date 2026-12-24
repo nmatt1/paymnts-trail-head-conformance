@@ -1,6 +1,8 @@
-# crosswalk-rows/1 — row schema for pinned-fixture verifier joins
+# crosswalk-rows/1.1 — row schema for pinned-fixture verifier joins
 
-Draft for public comment — 2026-12-23 — Paymnts (nmatt1). CC-BY-4.0.
+Draft for public comment — v1.1 2026-12-24 — Paymnts (nmatt1). CC-BY-4.0.
+(v1.1: enum additions + attribution split from DSHCorrectover's review and
+the BotVow mapping on AP2 #402.)
 
 Rows in a multi-implementation conformance join currently carry one verdict
 word per column. That flattens two distinct facts into apparent divergence:
@@ -22,13 +24,22 @@ equal.
 ## Enums
 
 `finding`: `valid` · `tampered_disclosure` · `duplicate_mandate_redeemed` ·
-`missing_signature` · `chain_verification_failed` · `stale_status` ·
-`stale_epoch` · `unknown_input` · `budget_exceeded` · `scope_violation`
+`missing_signature` · `missing_receipt` · `budget_undetermined` ·
+`budget_exceeded` · `chain_verification_failed` · `stale_status` ·
+`stale_epoch` · `unknown_input` (the check ran; its input could not be
+decided) · `check_not_run` (the check never executed — verifier absent,
+field missing, fixture carries no such artifact) · `scope_violation` ·
+`mandate_cancelled` · `backdated_entry` · `forbidden_content` ·
+`spec_version_mismatch` · `revoked_key_used`
 
-`attribution`: `signer` (the mandate's signer did this) · `post_signing`
-(anyone who handled the mandate after signing could have done this) ·
-`issuer` (status list / registry state) · `transport` (fetch/network) ·
-`unknown` (evidence insufficient to attribute)
+`attribution`: `signer` (the mandate's signer did this) · `presenter`
+(whoever presented this artifact for settlement/verification — distinct
+from the signer when a correctly-signed mandate is replayed by another
+party) · `post_signing` (anyone who handled the mandate after signing
+could have done this) · `submitter` (the party that submitted the
+violating action — e.g. an over-limit purchase attempt against a valid
+mandate) · `issuer` (status list / registry state) · `transport`
+(fetch/network) · `unknown` (evidence insufficient to attribute)
 
 `disposition`: `pass` (artifact accepted) · `fail` (artifact rejected) ·
 `hold` (escalated / insufficient evidence / unresolved) · `not_evaluated`
@@ -54,10 +65,12 @@ bundle-level `FAIL` are the same fact stated at two layers.
 `disposition: fail` (bundle) — `native_verdict` preserves each column's word.
 
 **sdk-redeemed-twice (replay rows, 6)**:
-`finding: duplicate_mandate_redeemed`, `attribution: signer`,
-`disposition: fail` — APAF-1 `declined`, AMEP `violated`, holistis `FAIL`
-all join equal; AER-1's `verified` is a genuine divergence, correctly
-visible rather than hidden by vocabulary noise.
+`finding: duplicate_mandate_redeemed`, `attribution: presenter`,
+`disposition: fail` — the signer signed once, correctly; the fault is
+whoever presented the second settlement. APAF-1 `declined`, AMEP
+`violated`, holistis `FAIL` all join equal; AER-1's `verified` is a
+genuine divergence, correctly visible rather than hidden by vocabulary
+noise.
 
 **expired status list presented** (AP2 #386 lifecycle fixture):
 `finding: stale_status`, `attribution: issuer`, `disposition: hold` —
