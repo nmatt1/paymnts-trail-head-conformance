@@ -39,10 +39,28 @@ from pathlib import Path
 PKG = Path(__file__).resolve().parent
 REPO = PKG.parent.parent
 FIXTURES = PKG / "fixtures.json"
-SCHEMA_DOC = REPO / "deliverables" / "crosswalk-rows" / "crosswalk-rows-1.md"
 PERF_BOUND_S = 0.5
 
-sys.path.insert(0, str(REPO / "deliverables" / "trail-head-conformance" / "ref"))
+
+def _first_existing(*candidates: Path) -> Path:
+    for c in candidates:
+        if c.exists():
+            return c
+    raise FileNotFoundError(f"none of {[str(c) for c in candidates]} exists")
+
+
+# Two layouts carry this corpus: the engineering repo (deliverables/*) and
+# the published exchange repo (interop/* with a top-level ref/). Resolve
+# against whichever is present — the check must run on a bare clone of either.
+SCHEMA_DOC = _first_existing(
+    REPO / "deliverables" / "crosswalk-rows" / "crosswalk-rows-1.md",
+    REPO / "interop" / "crosswalk-rows-1.md",
+)
+_JCS_DIR = _first_existing(
+    REPO / "deliverables" / "trail-head-conformance" / "ref",
+    REPO / "ref",
+)
+sys.path.insert(0, str(_JCS_DIR))
 from jcs import jcs_bytes
 
 CHECKS: list[str] = []
