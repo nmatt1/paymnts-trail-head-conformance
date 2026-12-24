@@ -3,7 +3,7 @@
   "LICENSE": "c72a01ae3c3049deb60fe714891c831cf9eae5f26b60e3919c804d9300b273ee",
   "README.md": "c1972fab9d2a52b81044c3588bffa07b946a8dfed58ec9f8e3fa709f5d68c408",
   "fixtures.json": "4ffe4661db67e9da79ab39ad5fded8e08c5d73fb46a94d72739d66aed2ad934f",
-  "verify_corpus.py": "0fe96f4a921d0736d432e4bb9a398ea6d535f84ac240902a7728c4ec3c23e0a6"
+  "verify_corpus.py": "f9c65af665d1ea7c465568996361596a63944be66157a531e53ac778a5f52c84"
  },
  "generator": "scripts/gen_january_corpus.py",
  "schema": "crosswalk-rows/1.2",
