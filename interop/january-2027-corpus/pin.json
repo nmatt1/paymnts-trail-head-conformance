@@ -1,0 +1,10 @@
+{
+  "thread": "google-agentic-commerce/AP2#386",
+  "schema": "crosswalk-rows/1.2",
+  "generator": "scripts/gen_january_corpus.py",
+  "file_sha256": {
+    "README.md": "2df31b915faed2057ec1dbaad8c30e695cd56b01131f8f5b49e815d439cfcdf8",
+    "fixtures.json": "4a92ad4a7b0e154099d4497589de731ff042117a9990a8cec871282e82dfe28e",
+    "verify_corpus.py": "eebdd4c1ee975a637439ac4d9ffcec6abdf7a781f2606a206a7a0e7562e904ce"
+  }
+}
