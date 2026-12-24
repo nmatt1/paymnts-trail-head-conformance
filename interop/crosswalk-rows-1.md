@@ -1,8 +1,11 @@
-# crosswalk-rows/1.1 — row schema for pinned-fixture verifier joins
+# crosswalk-rows/1.2 — row schema for pinned-fixture verifier joins
 
-Draft for public comment — v1.1 2026-12-24 — Paymnts (nmatt1). CC-BY-4.0.
+Draft for public comment — v1.2 2026-12-24 — Paymnts (nmatt1). CC-BY-4.0.
 (v1.1: enum additions + attribution split from DSHCorrectover's review and
-the BotVow mapping on AP2 #402.)
+the BotVow mapping on AP2 #402. v1.2: `revoked_terminal` finding added —
+required by the January lifecycle corpus on AP2 #386: revocation is a
+terminal event recorded against the mandate, not a current value a source
+can overwrite; a flipped status source cannot resurrect authority.)
 
 Rows in a multi-implementation conformance join currently carry one verdict
 word per column. That flattens two distinct facts into apparent divergence:
@@ -30,7 +33,10 @@ equal.
 decided) · `check_not_run` (the check never executed — verifier absent,
 field missing, fixture carries no such artifact) · `scope_violation` ·
 `mandate_cancelled` · `backdated_entry` · `forbidden_content` ·
-`spec_version_mismatch` · `revoked_key_used`
+`spec_version_mismatch` · `revoked_key_used` · `revoked_terminal`
+(the mandate was revoked; a status source later printing `active` is
+stale, wrong, or describing a new mandate — in all three a fresh
+approval naming the old hold stays refused)
 
 `attribution`: `signer` (the mandate's signer did this) · `presenter`
 (whoever presented this artifact for settlement/verification — distinct
