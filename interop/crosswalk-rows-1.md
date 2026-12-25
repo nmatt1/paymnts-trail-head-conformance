@@ -1,6 +1,6 @@
-# crosswalk-rows/1.3 — row schema for pinned-fixture verifier joins
+# crosswalk-rows/1.4 — row schema for pinned-fixture verifier joins
 
-Draft for public comment — v1.3 2026-12-25 — Paymnts (nmatt1). CC-BY-4.0.
+Draft for public comment — v1.4 2026-12-25 — Paymnts (nmatt1). CC-BY-4.0.
 (v1.1: enum additions + attribution split from DSHCorrectover's review and
 the BotVow mapping on AP2 #402. v1.2: `revoked_terminal` finding added —
 required by the January lifecycle corpus on AP2 #386: revocation is a
@@ -42,7 +42,10 @@ field missing, fixture carries no such artifact) · `scope_violation` ·
 `spec_version_mismatch` · `revoked_key_used` · `revoked_terminal`
 (the mandate was revoked; a status source later printing `active` is
 stale, wrong, or describing a new mandate — in all three a fresh
-approval naming the old hold stays refused) · `performer_refused`
+approval naming the old hold stays refused) · `stale_head` (a
+`head_read_at` too old at check time — the head was honest when read or
+its source is behind; in both cases "nothing later exists per that
+source" no longer holds) · `performer_refused`
 (the executor signed a refusal record before any effect — the
 authorized action deliberately did not run; the row still grades
 `pass` because refusal is within authority, but naming the refusal
@@ -50,6 +53,11 @@ keeps it out of `valid`) · `effect_unobserved` (a signed execution
 record claims an effect that independent observation does not
 confirm — the row grades on the observation, so no column can pass
 on the receipt alone)
+v1.4: `stale_head` finding added (AP2 #386 — lumirosh/VoiceScapee): a
+source head carries `head_read_at` and the row carries its own
+`head_freshness_bound_s`; a head too old at check time holds, the way
+stale status evidence does — "nothing later exists per that source" is a
+read claim and a read without a time cannot be graded.)
 
 `attribution`: `signer` (the mandate's signer did this) · `presenter`
 (whoever presented this artifact for settlement/verification — distinct
