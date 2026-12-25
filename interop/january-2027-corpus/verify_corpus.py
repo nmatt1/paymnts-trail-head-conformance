@@ -238,6 +238,8 @@ def verify_coverage(row: dict) -> None:
     )
 
     head, src = inp["head"]["hash"], inp["head"]["source"]
+    read_at = inp["head"].get("read_at")
+    bound = inp.get("head_freshness_bound_s")
     last = copy[-1]["entry_hash"]
     tip = truth[-1]["entry_hash"]
 
@@ -253,6 +255,11 @@ def verify_coverage(row: dict) -> None:
             f"{rid}:head_independent",
             "independent head must be a real chain hash",
         )
+        check(
+            read_at is not None and bound is not None,
+            f"{rid}:head_read_at",
+            "an independent head is a read — it cannot be graded without a read_at and a row-stated freshness bound",
+        )
     else:
         raise AssertionError(f"unknown head_source {src}")
 
@@ -262,12 +269,30 @@ def verify_coverage(row: dict) -> None:
             exp["disposition"] == "fail" and exp["finding"] == "chain_verification_failed",
             f"{rid}:mismatch_expected",
         )
+    elif src == "independent_out_of_band":
+        head_age = (ts(inp["check_at"]) - ts(read_at)).total_seconds()
+        if head_age > bound:
+            check(
+                exp["disposition"] == "hold" and exp["finding"] == "stale_head",
+                f"{rid}:stale_head_expected",
+                f"head read {head_age}s before check_at exceeds the row's {bound}s bound — nothing-later is ungradable",
+            )
+        else:
+            check(
+                exp["disposition"] == "pass" and exp["finding"] == "valid",
+                f"{rid}:fresh_head_expected",
+            )
     else:
         check(exp["disposition"] == "pass" and exp["finding"] == "valid", f"{rid}:pass_expected")
     cov = exp.get("coverage", {})
     check(cov.get("valid_through_seq") == copy[-1]["seq"], f"{rid}:valid_through")
     check(cov.get("as_of_ts") == copy[-1]["ts"], f"{rid}:as_of_ts")
     check(cov.get("head_source") == src, f"{rid}:cov_head_source")
+    check(
+        cov.get("head_read_at") == read_at,
+        f"{rid}:cov_head_read_at",
+        "coverage must print the head's read time beside its source — three witnesses (check_at, read_at, latest evidence) are what let a reader grade the bound",
+    )
 
 
 def verify_execution_boundary(row: dict) -> None:
@@ -293,6 +318,28 @@ def verify_execution_boundary(row: dict) -> None:
         f"{rid}:observation",
         "the family requires an independent effect observation",
     )
+    check(
+        ts(authz["at"]) <= ts(dispatch["at"]),
+        f"{rid}:order_authz_dispatch",
+        "dispatch cannot precede the authorization that allows it",
+    )
+    observed_at = ts(effect["observed_at"])
+    check(
+        observed_at >= ts(dispatch["at"]),
+        f"{rid}:order_effect",
+        "the observation cannot precede the call it observes",
+    )
+    if rec is not None:
+        check(
+            ts(rec["at"]) >= ts(dispatch["at"]),
+            f"{rid}:order_receipt",
+            "the executor record cannot precede the dispatched call",
+        )
+        check(
+            observed_at >= ts(rec["at"]),
+            f"{rid}:order_observation",
+            "an effect observation cannot precede the record it checks",
+        )
 
     if rec is not None and rec["executed"] is False:
         check(
@@ -352,6 +399,9 @@ def verify_temporal_coherence(row: dict) -> None:
         at = blk.get("at") or blk.get("observed_at")
         if at:
             presented.append(at)
+    head = inp.get("head") or {}
+    if head.get("read_at"):
+        presented.append(head["read_at"])
     if presented:
         latest = max(ts(s) for s in presented)
         check(
