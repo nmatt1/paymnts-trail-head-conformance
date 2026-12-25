@@ -1,9 +1,9 @@
 {
  "file_sha256": {
   "LICENSE": "c72a01ae3c3049deb60fe714891c831cf9eae5f26b60e3919c804d9300b273ee",
-  "README.md": "dd1f921daa49fa049bb68c45c59f200660ec1bda5effcc6c400fafba2faeec20",
-  "fixtures.json": "1ae0b4c9883f1f152415267d2b96382310f93dc338868239b51f80f731d68cc0",
-  "verify_corpus.py": "80a8185de5960de0f1ffc1d00ad73659fdbbf3616adc232e39772d294629fc2e"
+  "README.md": "8b17ce56b3b391bb50477a72f18da403799688a5d7651c9ef1d0c661d1c8f0b0",
+  "fixtures.json": "541ad568d2863effa1d277f38125bfdd2e2790b5ba50203f9138f9c97cbbb6c5",
+  "verify_corpus.py": "e7d0a740f0585b82936674b28895b86c5394c7f3952a297050497b22af665f9e"
  },
  "generator": "scripts/gen_january_corpus.py",
  "schema": "crosswalk-rows/1.4",

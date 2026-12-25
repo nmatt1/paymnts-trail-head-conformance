@@ -128,6 +128,11 @@ def verify_lifecycle(row: dict) -> None:
     appr = inp["approval"]
     last_read = inp["read_history"][-1]
     rid = row["id"]
+    check(
+        appr.get("mandate_id") == inp["mandate_id"],
+        f"{rid}:approval_mandate",
+        "an approval is ungradeable unless it names the mandate it governs",
+    )
 
     if rid == "jan27-stale-status":
         age = (ts(inp["check_at"]) - ts(last_read["at"])).total_seconds()
@@ -239,6 +244,7 @@ def verify_coverage(row: dict) -> None:
 
     head, src = inp["head"]["hash"], inp["head"]["source"]
     read_at = inp["head"].get("read_at")
+    sao = inp["head"].get("source_as_of")
     bound = inp.get("head_freshness_bound_s")
     last = copy[-1]["entry_hash"]
     tip = truth[-1]["entry_hash"]
@@ -256,10 +262,22 @@ def verify_coverage(row: dict) -> None:
             "independent head must be a real chain hash",
         )
         check(
-            read_at is not None and bound is not None,
+            read_at is not None and bound is not None and sao is not None,
             f"{rid}:head_read_at",
-            "an independent head is a read — it cannot be graded without a read_at and a row-stated freshness bound",
+            "an independent head is a read — it cannot be graded without read_at, the source's own source_as_of, and a row-stated freshness bound",
         )
+        check(
+            ts(sao) <= ts(read_at),
+            f"{rid}:source_as_of_order",
+            "a source cannot declare an as-of after the read that carries it",
+        )
+        named = next((e for e in truth if e["entry_hash"] == head), None)
+        if named is not None:
+            check(
+                ts(sao) >= ts(named["ts"]),
+                f"{rid}:source_knows_tip",
+                "a source cannot declare an as-of before the tip it names existed — the declaration must cover what it reports",
+            )
     else:
         raise AssertionError(f"unknown head_source {src}")
 
@@ -291,7 +309,12 @@ def verify_coverage(row: dict) -> None:
     check(
         cov.get("head_read_at") == read_at,
         f"{rid}:cov_head_read_at",
-        "coverage must print the head's read time beside its source — three witnesses (check_at, read_at, latest evidence) are what let a reader grade the bound",
+        "coverage must print the head's read time beside its source — check_at, read_at, and latest evidence are what let a reader grade the bound",
+    )
+    check(
+        cov.get("source_as_of") == sao,
+        f"{rid}:cov_source_as_of",
+        "coverage must print the source's own declared as-of — a read at time T describing state as of T-older is a different claim than it looks",
     )
 
 
@@ -304,8 +327,16 @@ def verify_execution_boundary(row: dict) -> None:
     inp, exp, rid = row["inputs"], row["expected"], row["id"]
     authz, dispatch = inp["authorization"], inp["dispatch"]
     rec, effect = inp.get("receipt"), inp.get("observed_effect")
+    grace = inp.get("effect_grace_s")
+    target = authz.get("target")
 
     check(authz["decision"] == "allow", f"{rid}:decision", "family rows test the allow boundary")
+    check(
+        grace is not None,
+        f"{rid}:grace_stated",
+        "the row must state how long an effect may take — a read inside the window cannot convict",
+    )
+    check(target is not None, f"{rid}:target", "the authorization must name its target")
     check(
         rec is None or dispatch["sent"],
         f"{rid}:receipt_needs_dispatch",
@@ -349,11 +380,17 @@ def verify_execution_boundary(row: dict) -> None:
         )
         derived = ("performer_refused", "executor", "pass")
     elif rec is not None and rec["executed"] is True:
-        derived = (
-            ("valid", None, "pass")
-            if effect["writes"] > 0
-            else ("effect_unobserved", "executor", "fail")
-        )
+        deadline = ts(rec["at"]) + datetime.timedelta(seconds=grace)
+        if effect["writes"] > 0:
+            derived = (
+                ("valid", None, "pass")
+                if effect.get("subject") == target
+                else ("effect_unobserved", "executor", "fail")
+            )
+        elif observed_at >= deadline:
+            derived = ("effect_unobserved", "executor", "fail")
+        else:
+            derived = ("unknown_input", "unknown", "hold")
     else:
         derived = ("unknown_input", "unknown", "hold")
 
@@ -402,6 +439,8 @@ def verify_temporal_coherence(row: dict) -> None:
     head = inp.get("head") or {}
     if head.get("read_at"):
         presented.append(head["read_at"])
+    if head.get("source_as_of"):
+        presented.append(head["source_as_of"])
     if presented:
         latest = max(ts(s) for s in presented)
         check(
