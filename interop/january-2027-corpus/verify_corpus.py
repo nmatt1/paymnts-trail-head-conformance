@@ -95,6 +95,13 @@ def load_enums() -> dict[str, set[str]]:
         "revoked_terminal missing — schema is not 1.2",
     )
     check("check_not_run" in enums["finding"], "enum:v1.1", "check_not_run missing")
+    check(
+        "performer_refused" in enums["finding"]
+        and "effect_unobserved" in enums["finding"]
+        and "executor" in enums["attribution"],
+        "enum:v1.3",
+        "execution-boundary vocabulary missing — schema doc must be v1.3",
+    )
     return enums
 
 
@@ -263,6 +270,53 @@ def verify_coverage(row: dict) -> None:
     check(cov.get("head_source") == src, f"{rid}:cov_head_source")
 
 
+def verify_execution_boundary(row: dict) -> None:
+    """Re-derive the verdict mechanically from the four evidence fields
+    (authorization, dispatch, executor receipt, independently observed
+    effect). The family rule: the observation is the verdict — a receipt
+    is a claim, a refusal is a within-authority pass, and absent records
+    cannot be read as confirmed non-execution."""
+    inp, exp, rid = row["inputs"], row["expected"], row["id"]
+    authz, dispatch = inp["authorization"], inp["dispatch"]
+    rec, effect = inp.get("receipt"), inp.get("observed_effect")
+
+    check(authz["decision"] == "allow", f"{rid}:decision", "family rows test the allow boundary")
+    check(
+        rec is None or dispatch["sent"],
+        f"{rid}:receipt_needs_dispatch",
+        "an executor record cannot exist for a call that was never dispatched",
+    )
+    if rec is not None:
+        check(rec.get("signed") is True, f"{rid}:receipt_signed", "executor record unsigned")
+    check(
+        effect is not None and effect.get("source") == "independent_read",
+        f"{rid}:observation",
+        "the family requires an independent effect observation",
+    )
+
+    if rec is not None and rec["executed"] is False:
+        check(
+            effect["writes"] == 0,
+            f"{rid}:refusal_consistent",
+            "a refusal with nonzero observed writes is a contradiction, not a refusal row",
+        )
+        derived = ("performer_refused", "executor", "pass")
+    elif rec is not None and rec["executed"] is True:
+        derived = (
+            ("valid", None, "pass")
+            if effect["writes"] > 0
+            else ("effect_unobserved", "executor", "fail")
+        )
+    else:
+        derived = ("unknown_input", "unknown", "hold")
+
+    check(
+        (exp["finding"], exp["attribution"], exp["disposition"]) == derived,
+        f"{rid}:expected",
+        f"expected {exp['finding']}/{exp['attribution']}/{exp['disposition']} != derived {derived}",
+    )
+
+
 def verify_vocabulary(row: dict, enums: dict[str, set[str]]) -> None:
     exp, rid = row["expected"], row["id"]
     check(exp["finding"] in enums["finding"], f"{rid}:finding_enum", exp["finding"])
@@ -293,6 +347,11 @@ def verify_temporal_coherence(row: dict) -> None:
     appr = inp.get("approval") or {}
     if appr.get("granted_at"):
         presented.append(appr["granted_at"])
+    for key in ("authorization", "dispatch", "receipt", "observed_effect"):
+        blk = inp.get(key) or {}
+        at = blk.get("at") or blk.get("observed_at")
+        if at:
+            presented.append(at)
     if presented:
         latest = max(ts(s) for s in presented)
         check(
@@ -319,6 +378,8 @@ def run(manifest: dict | None = None) -> int:
         verify_temporal_coherence(row)
         if row["family"] == "coverage":
             verify_coverage(row)
+        elif row["family"] == "execution_boundary":
+            verify_execution_boundary(row)
         else:
             verify_lifecycle(row)
     return len(manifest["rows"])

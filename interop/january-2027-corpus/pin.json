@@ -1,11 +1,11 @@
 {
  "file_sha256": {
   "LICENSE": "c72a01ae3c3049deb60fe714891c831cf9eae5f26b60e3919c804d9300b273ee",
-  "README.md": "c1972fab9d2a52b81044c3588bffa07b946a8dfed58ec9f8e3fa709f5d68c408",
-  "fixtures.json": "4ffe4661db67e9da79ab39ad5fded8e08c5d73fb46a94d72739d66aed2ad934f",
-  "verify_corpus.py": "4fc31693c8c1c151e2ba7b926fcb4ea9f81e99eb5592089ee37cd24dc730872b"
+  "README.md": "4154fb7e1d6b3934778f9316195c29b803267c03de20a06017fbbd1b15cf6af5",
+  "fixtures.json": "cb2cd678fdbcdb57d592d85af20bd16cd1dfbed45ea38cad2a0efc2e822dad24",
+  "verify_corpus.py": "98d48e589fea42350118d763f821e3944d9cfcccb0d78f944973566a69ee4810"
  },
  "generator": "scripts/gen_january_corpus.py",
- "schema": "crosswalk-rows/1.2",
+ "schema": "crosswalk-rows/1.3",
  "thread": "google-agentic-commerce/AP2#386"
 }

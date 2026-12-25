@@ -1,8 +1,10 @@
-# January-2027 Lifecycle Corpus (january-2027-lifecycle /1.0.0)
+# January-2027 Lifecycle Corpus (january-2027-lifecycle /1.1.0)
 
 Pinned fixture set for the AP2 #386 corpus exchange — mandate-lifecycle and
 coverage rows agreed on the thread (VoiceScapee / lumirosh / Santiago1971 /
-nmatt1, December 2026). Published by Paymnts (nmatt1). CC-BY-4.0.
+nmatt1, December 2026) plus execution-boundary rows requested on
+ossf/ai-ml-security#61 (MonikaDvorackova / minikwave, December 2026).
+Published by Paymnts (nmatt1). CC-BY-4.0.
 
 **Frozen:** `corpus_hash` in `fixtures.json` is SHA-256 over the
 JCS-canonical bytes of `{corpus, version, schema, rules, rows}` — inputs and
@@ -24,6 +26,9 @@ a disagreement.
 | jan27-truncated-head-independent-mismatch | coverage | `chain_verification_failed` / `presenter` / `fail` — independent head names the untruncated tip; the copy cannot reach the bound |
 | jan27-truncated-head-supplied | coverage | `valid` / — / `pass` + coverage fields — head arrived with the copy; proves only the copy matches what it was handed |
 | jan27-truncated-head-none | coverage | `valid` / — / `pass` + coverage fields — internal order proven, coverage unbounded |
+| jan27-performer-refused | execution_boundary | `performer_refused` / `executor` / `pass` — authorized action refused by the executor; refusal stays named, within authority so the row passes |
+| jan27-effect-unobserved | execution_boundary | `effect_unobserved` / `executor` / `fail` — signed receipt claims executed=true; observation finds zero writes; the row grades on the observation |
+| jan27-executor-silent | execution_boundary | `unknown_input` / `unknown` / `hold` — no dispatch, no executor record, zero effect: unconfirmed, not violated |
 
 ## Input model
 
@@ -39,11 +44,19 @@ a disagreement.
 - **Coverage-field rows** additionally expect `valid_through_seq`,
   `as_of_ts`, and `head_source` printed — "valid" without its coverage
   bound is the failure mode these rows exist to catch.
+- **Execution-boundary rows** carry `authorization` (allow decision),
+  `dispatch` (was the call sent), `receipt` (executor-signed record —
+  `executed` true/false or absent), and `observed_effect` (independent
+  read of writes). The observation is the verdict: a refusal grades
+  `pass` under `performer_refused`, a claim observation contradicts
+  grades `fail` under `effect_unobserved`, and no record with zero
+  effect holds as `unknown_input` — zero effect alone is never proof
+  of non-execution.
 
 ## Grading rules (frozen in `rules`)
 
 1. Columns report `native_verdict` verbatim plus mapped
-   `finding`/`attribution`/`disposition` (crosswalk-rows/1.2 vocabulary) and
+   `finding`/`attribution`/`disposition` (crosswalk-rows/1.3 vocabulary) and
    coverage fields where the row carries them.
 2. `check_not_run` keeps its own denominator — a cell a column cannot run
    is a coverage fact about the checker, never folded into pass/fail rates.
@@ -53,9 +66,10 @@ a disagreement.
 
 ```
 python3 verify_corpus.py
-# PASS: 10 rows, ~180 checks — freeze hash, schema-enum conformance
+# PASS: 13 rows, ~220 checks — freeze hash, schema-enum conformance
 # (parsed from crosswalk-rows-1.md), epoch/freshness arithmetic re-derived
-# from inputs, chain re-linkage, head-source semantics, perf bound.
+# from inputs, chain re-linkage, head-source semantics, execution-boundary
+# verdict re-derivation, perf bound.
 ```
 
 Regenerate the bytes deterministically with
