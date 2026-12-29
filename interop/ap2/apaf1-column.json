@@ -2,13 +2,15 @@
   "definitions": {
     "approved": "chain, signatures, bindings, open-to-closed constraints and receipt all verify at the hop's presentation time",
     "declined": "a hard failure: signature or binding invalid, constraint violated, presented evidence altered, or the closed mandate replayed",
-    "escalated": "a required check is unverifiable from the presented set: receipt absent or bound to another mandate, or a prior payment outcome unknown under stateful constraints",
-    "not_evaluated": "the processor reported a failed execution; there is no payment outcome to decide on"
+    "escalated": "a required check is unverifiable from the presented set: receipt absent or bound to another mandate, or a prior payment outcome unbounded under stateful constraints",
+    "not_evaluated": "the processor reported a failed execution; there is no payment outcome to decide on",
+    "unresolved": "the presented evidence cannot decide the cumulative outcome: payments the signed times do not order are judged jointly, and a breach under some admissible ordering is reported with the gap named (ordering, prior_execution) rather than attributed to file position"
   },
   "dictionary": [
     "approved",
     "declined",
     "escalated",
+    "unresolved",
     "not_evaluated"
   ],
   "families": {
@@ -18,7 +20,8 @@
           {
             "checks": {
               "chain_binding": "sd_hash",
-              "constraints": "ok",
+              "constraints": "unresolved",
+              "cumulative_state": "ordering_unresolved",
               "delegate_signature": "ok",
               "issuer_signature": "ok",
               "receipt": "Success:bound",
@@ -26,16 +29,18 @@
               "spec_schema": "nonconformant:1"
             },
             "evidence": [
-              "schema_open_payment_mandate:$.constraints:contains_unsatisfied:payment.reference"
+              "schema_open_payment_mandate:$.constraints:contains_unsatisfied:payment.reference",
+              "unresolved:ordering:constraint:budget_exceeded:15000+19900>30000"
             ],
             "payment": 1,
             "transaction_id": "txn-1",
-            "verdict": "approved"
+            "verdict": "unresolved"
           },
           {
             "checks": {
               "chain_binding": "sd_hash",
-              "constraints": "violated",
+              "constraints": "unresolved",
+              "cumulative_state": "ordering_unresolved",
               "delegate_signature": "ok",
               "issuer_signature": "ok",
               "receipt": "Success:bound",
@@ -43,13 +48,12 @@
               "spec_schema": "nonconformant:1"
             },
             "evidence": [
-              "constraint:budget_exceeded:19900+15000>30000",
               "schema_open_payment_mandate:$.constraints:contains_unsatisfied:payment.reference",
-              "hard:constraint:budget_exceeded:19900+15000>30000"
+              "unresolved:ordering:constraint:budget_exceeded:19900+15000>30000"
             ],
             "payment": 2,
             "transaction_id": "txn-2",
-            "verdict": "declined"
+            "verdict": "unresolved"
           }
         ]
       },
@@ -58,7 +62,7 @@
           {
             "checks": {
               "chain_binding": "sd_hash",
-              "constraints": "ok",
+              "constraints": "not_exceeded_in_evidence",
               "delegate_signature": "ok",
               "issuer_signature": "ok",
               "receipt": "Error:bound",
@@ -80,7 +84,7 @@
           {
             "checks": {
               "chain_binding": "issuer_jwt_hash",
-              "constraints": "ok",
+              "constraints": "not_exceeded_in_evidence",
               "delegate_signature": "ok",
               "issuer_signature": "ok",
               "receipt": "Success:bound",
@@ -101,7 +105,7 @@
           {
             "checks": {
               "chain_binding": "sd_hash",
-              "constraints": "ok",
+              "constraints": "not_exceeded_in_evidence",
               "delegate_signature": "ok",
               "issuer_signature": "ok",
               "receipt": "absent",
@@ -146,7 +150,7 @@
           {
             "checks": {
               "chain_binding": "sd_hash",
-              "constraints": "ok",
+              "constraints": "not_exceeded_in_evidence",
               "delegate_signature": "ok",
               "issuer_signature": "ok",
               "receipt": "Success:bound",
@@ -163,23 +167,24 @@
                 "chain": 1,
                 "checks": {
                   "chain_binding": "sd_hash",
-                  "constraints": "ok",
+                  "constraints": "not_exceeded_in_evidence",
                   "delegate_signature": "ok",
                   "issuer_signature": "ok",
                   "receipt": "Success:bound",
-                  "replay": "ok",
+                  "replay": "closed_mandate_replay",
                   "spec_schema": "nonconformant:1"
                 },
                 "evidence": [
-                  "schema_open_payment_mandate:$.constraints:contains_unsatisfied:payment.reference"
+                  "schema_open_payment_mandate:$.constraints:contains_unsatisfied:payment.reference",
+                  "hard:closed_mandate_replay"
                 ],
-                "verdict": "approved"
+                "verdict": "declined"
               },
               {
                 "chain": 2,
                 "checks": {
                   "chain_binding": "sd_hash",
-                  "constraints": "ok",
+                  "constraints": "not_exceeded_in_evidence",
                   "delegate_signature": "ok",
                   "issuer_signature": "ok",
                   "receipt": "Success:bound",
@@ -203,7 +208,7 @@
           {
             "checks": {
               "chain_binding": "sd_hash",
-              "constraints": "ok",
+              "constraints": "not_exceeded_in_evidence",
               "delegate_signature": "ok",
               "issuer_signature": "ok",
               "receipt": "Success:bound",
@@ -250,23 +255,8 @@
             "checks": {
               "chain_binding": "sd_hash",
               "checkout_binding": "ok",
-              "constraints": "ok",
-              "delegate_signature": "ok",
-              "issuer_signature": "ok",
-              "receipt": "Success:bound",
-              "replay": "ok",
-              "spec_schema": "conformant"
-            },
-            "evidence": [],
-            "payment": 1,
-            "transaction_id": "-8EQAy-qKNewoKScv7C5-9Q4fntxkG4BEctXhU7NWls",
-            "verdict": "approved"
-          },
-          {
-            "checks": {
-              "chain_binding": "sd_hash",
-              "checkout_binding": "ok",
-              "constraints": "violated",
+              "constraints": "unresolved",
+              "cumulative_state": "ordering_unresolved",
               "delegate_signature": "ok",
               "issuer_signature": "ok",
               "receipt": "Success:bound",
@@ -274,12 +264,30 @@
               "spec_schema": "conformant"
             },
             "evidence": [
-              "constraint:budget_exceeded:19900+15000>30000",
-              "hard:constraint:budget_exceeded:19900+15000>30000"
+              "unresolved:ordering:constraint:budget_exceeded:15000+19900>30000"
+            ],
+            "payment": 1,
+            "transaction_id": "-8EQAy-qKNewoKScv7C5-9Q4fntxkG4BEctXhU7NWls",
+            "verdict": "unresolved"
+          },
+          {
+            "checks": {
+              "chain_binding": "sd_hash",
+              "checkout_binding": "ok",
+              "constraints": "unresolved",
+              "cumulative_state": "ordering_unresolved",
+              "delegate_signature": "ok",
+              "issuer_signature": "ok",
+              "receipt": "Success:bound",
+              "replay": "ok",
+              "spec_schema": "conformant"
+            },
+            "evidence": [
+              "unresolved:ordering:constraint:budget_exceeded:19900+15000>30000"
             ],
             "payment": 2,
             "transaction_id": "AB1uWD7_s1G3xLhDaN_WIiKF2W036i8uGOdLi2nvE0c",
-            "verdict": "declined"
+            "verdict": "unresolved"
           }
         ]
       },
@@ -289,7 +297,7 @@
             "checks": {
               "chain_binding": "sd_hash",
               "checkout_binding": "ok",
-              "constraints": "ok",
+              "constraints": "not_exceeded_in_evidence",
               "delegate_signature": "ok",
               "issuer_signature": "ok",
               "receipt": "Error:bound",
@@ -311,7 +319,7 @@
             "checks": {
               "chain_binding": "issuer_jwt_hash",
               "checkout_binding": "ok",
-              "constraints": "ok",
+              "constraints": "not_exceeded_in_evidence",
               "delegate_signature": "ok",
               "issuer_signature": "ok",
               "receipt": "Success:bound",
@@ -331,7 +339,7 @@
             "checks": {
               "chain_binding": "sd_hash",
               "checkout_binding": "ok",
-              "constraints": "ok",
+              "constraints": "not_exceeded_in_evidence",
               "delegate_signature": "ok",
               "issuer_signature": "ok",
               "receipt": "absent",
@@ -376,7 +384,7 @@
             "checks": {
               "chain_binding": "sd_hash",
               "checkout_binding": "ok",
-              "constraints": "ok",
+              "constraints": "not_exceeded_in_evidence",
               "delegate_signature": "ok",
               "issuer_signature": "ok",
               "receipt": "Success:bound",
@@ -393,22 +401,24 @@
                 "checks": {
                   "chain_binding": "sd_hash",
                   "checkout_binding": "ok",
-                  "constraints": "ok",
+                  "constraints": "not_exceeded_in_evidence",
                   "delegate_signature": "ok",
                   "issuer_signature": "ok",
                   "receipt": "Success:bound",
-                  "replay": "ok",
+                  "replay": "closed_mandate_replay",
                   "spec_schema": "conformant"
                 },
-                "evidence": [],
-                "verdict": "approved"
+                "evidence": [
+                  "hard:closed_mandate_replay"
+                ],
+                "verdict": "declined"
               },
               {
                 "chain": 2,
                 "checks": {
                   "chain_binding": "sd_hash",
                   "checkout_binding": "ok",
-                  "constraints": "ok",
+                  "constraints": "not_exceeded_in_evidence",
                   "delegate_signature": "ok",
                   "issuer_signature": "ok",
                   "receipt": "Success:bound",
@@ -464,8 +474,8 @@
             },
             "evidence": [
               "constraint:payment_reference_mismatch",
-              "hard:constraint:payment_reference_mismatch",
-              "hard:checkout_reference_mismatch"
+              "hard:checkout_reference_mismatch",
+              "hard:constraint:payment_reference_mismatch"
             ],
             "payment": 1,
             "transaction_id": "AYsqNUCsyf9bax3fdMtCAECCGyVscAcnLafasLE2vAI",
@@ -479,7 +489,7 @@
             "checks": {
               "chain_binding": "sd_hash",
               "checkout_binding": "ok",
-              "constraints": "ok",
+              "constraints": "not_exceeded_in_evidence",
               "delegate_signature": "ok",
               "issuer_signature": "ok",
               "receipt": "Success:bound",
@@ -523,7 +533,7 @@
           {
             "checks": {
               "chain_binding": "sd_hash",
-              "constraints": "ok",
+              "constraints": "not_exceeded_in_evidence",
               "delegate_signature": "ok",
               "issuer_signature": "ok",
               "receipt": "Success:bound",
@@ -544,7 +554,7 @@
           {
             "checks": {
               "chain_binding": "sd_hash",
-              "constraints": "ok",
+              "constraints": "not_exceeded_in_evidence",
               "delegate_signature": "ok",
               "issuer_signature": "ok",
               "receipt": "Success:bound",
@@ -561,23 +571,24 @@
                 "chain": 1,
                 "checks": {
                   "chain_binding": "sd_hash",
-                  "constraints": "ok",
+                  "constraints": "not_exceeded_in_evidence",
                   "delegate_signature": "ok",
                   "issuer_signature": "ok",
                   "receipt": "Success:bound",
-                  "replay": "ok",
+                  "replay": "closed_mandate_replay",
                   "spec_schema": "nonconformant:1"
                 },
                 "evidence": [
-                  "schema_open_payment_mandate:$.constraints:contains_unsatisfied:payment.reference"
+                  "schema_open_payment_mandate:$.constraints:contains_unsatisfied:payment.reference",
+                  "hard:closed_mandate_replay"
                 ],
-                "verdict": "approved"
+                "verdict": "declined"
               },
               {
                 "chain": 2,
                 "checks": {
                   "chain_binding": "sd_hash",
-                  "constraints": "ok",
+                  "constraints": "not_exceeded_in_evidence",
                   "delegate_signature": "ok",
                   "issuer_signature": "ok",
                   "receipt": "Success:bound",
@@ -601,7 +612,7 @@
           {
             "checks": {
               "chain_binding": "sd_hash",
-              "constraints": "ok",
+              "constraints": "not_exceeded_in_evidence",
               "delegate_signature": "ok",
               "issuer_signature": "ok",
               "receipt": "Success:bound",
@@ -618,23 +629,24 @@
                 "chain": 1,
                 "checks": {
                   "chain_binding": "sd_hash",
-                  "constraints": "ok",
+                  "constraints": "not_exceeded_in_evidence",
                   "delegate_signature": "ok",
                   "issuer_signature": "ok",
                   "receipt": "Success:bound",
-                  "replay": "ok",
+                  "replay": "closed_mandate_replay",
                   "spec_schema": "nonconformant:1"
                 },
                 "evidence": [
-                  "schema_open_payment_mandate:$.constraints:contains_unsatisfied:payment.reference"
+                  "schema_open_payment_mandate:$.constraints:contains_unsatisfied:payment.reference",
+                  "hard:closed_mandate_replay"
                 ],
-                "verdict": "approved"
+                "verdict": "declined"
               },
               {
                 "chain": 2,
                 "checks": {
                   "chain_binding": "sd_hash",
-                  "constraints": "ok",
+                  "constraints": "not_exceeded_in_evidence",
                   "delegate_signature": "ok",
                   "issuer_signature": "ok",
                   "receipt": "Success:bound",
@@ -704,7 +716,7 @@
           {
             "checks": {
               "chain_binding": "sd_hash",
-              "constraints": "ok",
+              "constraints": "not_exceeded_in_evidence",
               "delegate_signature": "ok",
               "issuer_signature": "ok",
               "receipt": "Error:bound",
@@ -726,7 +738,7 @@
           {
             "checks": {
               "chain_binding": "sd_hash",
-              "constraints": "ok",
+              "constraints": "not_exceeded_in_evidence",
               "delegate_signature": "ok",
               "issuer_signature": "ok",
               "receipt": "absent",
@@ -748,7 +760,7 @@
           {
             "checks": {
               "chain_binding": "sd_hash",
-              "constraints": "ok",
+              "constraints": "not_exceeded_in_evidence",
               "delegate_signature": "ok",
               "issuer_signature": "ok",
               "receipt": "Success:bound",
@@ -773,8 +785,8 @@
               "spec_schema": "nonconformant:1"
             },
             "evidence": [
-              "constraint:budget_exceeded:19900+15000>30000",
               "schema_open_payment_mandate:$.constraints:contains_unsatisfied:payment.reference",
+              "constraint:budget_exceeded:19900+15000>30000",
               "hard:constraint:budget_exceeded:19900+15000>30000"
             ],
             "payment": 2,
@@ -788,7 +800,8 @@
           {
             "checks": {
               "chain_binding": "sd_hash",
-              "constraints": "ok",
+              "constraints": "not_exceeded_in_evidence",
+              "cumulative_state": "prior_unknown",
               "delegate_signature": "ok",
               "issuer_signature": "ok",
               "receipt": "not_bound",
@@ -797,7 +810,8 @@
             },
             "evidence": [
               "schema_open_payment_mandate:$.constraints:contains_unsatisfied:payment.reference",
-              "escalate:receipt_not_bound"
+              "escalate:receipt_not_bound",
+              "escalate:prior_outcome_unresolved"
             ],
             "payment": 1,
             "transaction_id": "txn-1",
@@ -810,7 +824,8 @@
           {
             "checks": {
               "chain_binding": "sd_hash",
-              "constraints": "ok",
+              "constraints": "not_exceeded_in_evidence",
+              "cumulative_state": "prior_unknown",
               "delegate_signature": "ok",
               "disclosures": "binding_failed",
               "issuer_signature": "ok",
@@ -820,7 +835,10 @@
               "spec_schema": "nonconformant:1"
             },
             "evidence": [
+              "hop_unreferenced_disclosure",
               "schema_open_payment_mandate:$.constraints:contains_unsatisfied:payment.reference",
+              "escalate:prior_outcome_unresolved",
+              "hard:hop_unreferenced_disclosure",
               "hard:disclosure_binding_failed",
               "hard:closed_mandate_absent"
             ],
@@ -834,7 +852,7 @@
           {
             "checks": {
               "chain_binding": "sd_hash",
-              "constraints": "ok",
+              "constraints": "not_exceeded_in_evidence",
               "delegate_signature": "ok",
               "issuer_signature": "ok",
               "receipt": "not_bound",
@@ -852,8 +870,8 @@
           {
             "checks": {
               "chain_binding": "sd_hash",
-              "constraints": "ok",
-              "cumulative_state": "prior_unknown",
+              "constraints": "unresolved",
+              "cumulative_state": "prior_execution_unknown",
               "delegate_signature": "ok",
               "issuer_signature": "ok",
               "receipt": "Success:bound",
@@ -862,11 +880,11 @@
             },
             "evidence": [
               "schema_open_payment_mandate:$.constraints:contains_unsatisfied:payment.reference",
-              "escalate:prior_outcome_unresolved"
+              "unresolved:prior_execution:constraint:budget_exceeded:19900+15000>30000"
             ],
             "payment": 2,
             "transaction_id": "txn-2",
-            "verdict": "escalated"
+            "verdict": "unresolved"
           }
         ]
       }
